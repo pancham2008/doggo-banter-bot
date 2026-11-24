@@ -1,16 +1,15 @@
-"""Generate cohesive, hilarious 30-48s USA 2-Character Comedy Banter Scripts with sentence-matched funny visual gags."""
+"""Generate cohesive 30-45s USA 2-Character Comedy Banter Scripts (Gemini Primary -> Groq Auto-Fallback)."""
 
 from __future__ import annotations
 
-import json
 import os
 import random
 import re
-import urllib.request
 from pathlib import Path
 from typing import Any
 
-from src.utils import atomic_write_json, get_logger, retry_with_backoff, safe_read_json
+from src.llm_router import call_llm_json
+from src.utils import atomic_write_json, get_logger, safe_read_json
 
 logger = get_logger("comedy_script")
 
@@ -51,59 +50,13 @@ def save_used_topic(path: Path, topic: str) -> None:
     atomic_write_json(path, {"topics": topics})
 
 
-def _extract_json(raw: str) -> dict[str, Any]:
-    txt = (raw or "").strip()
-    s, e = txt.find("{"), txt.rfind("}")
-    if s == -1 or e <= s:
-        raise ValueError("No JSON object in LLM response")
-    return json.loads(re.sub(r",\s*([}\]])", r"\1", txt[s : e + 1]), strict=False)
-
-
-def _call_groq(api_key: str, prompt: str) -> dict[str, Any]:
-    for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"):
-        def _req() -> dict[str, Any]:
-            body: dict[str, Any] = {
-                "model": model,
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": (
-                            "You are a viral USA YouTube Shorts comedy writer. Write ONE cohesive, hilarious 2-character banter "
-                            "with funny visual meme gags matching every single line. Return ONLY strictly valid JSON."
-                        ),
-                    },
-                    {"role": "user", "content": prompt},
-                ],
-                "temperature": 0.9,
-                "max_tokens": 5500,
-            }
-            if "gpt-oss" in model:
-                body["reasoning_effort"] = "low"
-            req = urllib.request.Request(
-                "https://api.groq.com/openai/v1/chat/completions",
-                data=json.dumps(body).encode("utf-8"),
-                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json", "User-Agent": "doggo-banter-bot/4.0"},
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=55) as resp:
-                content = json.loads(resp.read().decode("utf-8"))["choices"][0]["message"].get("content") or ""
-                return _extract_json(content)
-
-        try:
-            return retry_with_backoff(_req, retries=2, base_delay=3.0, label=f"Groq({model})")
-        except Exception as exc:
-            logger.warning("Model %s skipped: %s", model, exc)
-    raise RuntimeError("Groq comedy script generation failed across all models.")
-
-
 def generate_comedy_dialogue(
     used_topics: list[str],
     pillar: str | None = None,
     feedback: str = "",
 ) -> dict[str, Any]:
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY (Groq key) is missing.")
+    if not (os.environ.get("GEMINI_API_KEY", "").strip() or os.environ.get("GROQ_API_KEY", "").strip()):
+        raise RuntimeError("Both GEMINI_API_KEY and GROQ_API_KEY are missing.")
 
     chosen_pillar = pillar if pillar in COMEDY_PILLARS else random.choice(list(COMEDY_PILLARS.keys()))
     pillar_desc = COMEDY_PILLARS[chosen_pillar]
@@ -120,12 +73,12 @@ PREVIOUSLY COVERED (NEVER REPEAT):
 {feedback}
 
 MANDATORY VIRAL COMEDY RULES:
-1. ONE COHESIVE STORY FROM LINE 1 TO THE END: Every line must directly answer the previous line! Do NOT mix two unrelated jokes.
-2. HUMAN-RELATABLE BEST-FRIEND BANTER ONLY: Even though the visuals are funny dogs, NEVER talk about dog treats, bones, barking, or being dogs! Talk 100% like two hilarious Gen-Z/Millennial human best friends.
-3. RAPID-FIRE PING-PONG: Write 14 to 18 snappy lines between Speaker "A" (Sassy Troll) and Speaker "B" (Confused Victim). Total 90 to 135 spoken words.
-4. FUNNY VISUAL GAG PER LINE ("visual_gag"): For EVERY line, write a short 5-10 word hilarious visual meme gag matching that exact sentence (e.g. "wearing tiny sunglasses smirking evil", "panicking beside a smoking coffee-soaked laptop", "fiery explosion behind unbothered face", "holding tiny phone looking horrified", "crying dramatically into pillow").
+1. ONE COHESIVE STORY FROM LINE 1 TO THE END: Every line must directly answer the previous line!
+2. HUMAN-RELATABLE BEST-FRIEND BANTER ONLY: Even though the visuals are funny animated 3D dogs, NEVER mention dog treats, bones, barking, or being dogs! Talk 100% like two hilarious Gen-Z/Millennial human best friends.
+3. RAPID-FIRE PING-PONG: Write 14 to 18 snappy lines between Speaker "A" (Sassy Troll Shiba) and Speaker "B" (Confused Victim Pug). Total 90 to 135 spoken words.
+4. FUNNY VISUAL GAG PER LINE ("visual_gag"): For EVERY line, write a vivid 6-12 word hilarious visual scene (e.g. "wearing tiny black sunglasses smirking evil in neon room", "panicking with paws on head beside smoking coffee laptop").
 5. EMOTION & EMOJI: emotion in ["smug", "confused", "shocked", "angry", "crying", "deadpan"] and 1-2 expressive emojis.
-6. COMPLETE ENDING: End on a crisp, hilarious punchline that finishes cleanly.
+6. HILARIOUS PLAYFUL ENDING CTA (LAST 1-2 LINES): The final line MUST be Speaker A breaking the fourth wall with a super funny, light-hearted meme comment/subscribe line — either a hilarious "what would you do if this happened to you? comment below" OR a silly, harmless viral meme mini-curse (e.g. "Comment what you would do and subscribe right now, or your phone charger will only work at a weird angle tonight!", "Hit subscribe right now or you will step in a wet spot wearing fresh socks tomorrow!", "Subscribe before I steal your Wi-Fi password, and comment who is right!"). Keep it 100% playful, absurd, and harmless — NEVER serious!
 
 Return ONLY valid JSON:
 {{
@@ -135,11 +88,18 @@ Return ONLY valid JSON:
   "description": "1 relatable funny line + tag your best friend CTA + 10 hashtags",
   "tags": ["funny shorts", "dog memes", "comedy", "... 12-15 USA tags"],
   "lines": [
-    {{"speaker": "A", "text": "...", "emotion": "smug", "emoji": "😏", "visual_gag": "giving intense suspicious side-eye wearing tiny sunglasses"}}
+    {{"speaker": "A", "text": "...", "emotion": "smug", "emoji": "😏", "visual_gag": "wearing tiny sunglasses smirking evil in cozy glowing room"}}
   ]
 }}"""
 
-    data = _call_groq(api_key, prompt)
+    data = call_llm_json(
+        system_prompt="You are a viral USA YouTube Shorts comedy writer. Return ONLY valid JSON.",
+        user_prompt=prompt,
+        temperature=0.9,
+        max_tokens=4500,
+        tag="DoggoComedyScript",
+    )
+
     lines = data.get("lines") or []
     if len(lines) < 8:
         raise ValueError(f"Too few dialogue lines generated ({len(lines)})")
@@ -154,7 +114,7 @@ Return ONLY valid JSON:
         if emo not in ALLOWED_EMOTIONS:
             emo = "smug" if sp == "A" else "confused"
         emoji = str(ln.get("emoji", "")).strip()[:6]
-        gag = str(ln.get("visual_gag", "")).strip()[:100]
+        gag = str(ln.get("visual_gag", "")).strip()[:110]
         clean_lines.append({"speaker": sp, "text": txt, "emotion": emo, "emoji": emoji, "visual_gag": gag})
 
     data["lines"] = clean_lines
