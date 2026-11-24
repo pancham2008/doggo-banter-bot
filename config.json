@@ -1,0 +1,42 @@
+{
+  "channel_handle": "@DoggoLogic",
+  "language": "English",
+  "voice_a": "en-US-AvaMultilingualNeural",
+  "voice_a_rate": "+10%",
+  "voice_a_pitch": "+8Hz",
+  "voice_b": "en-US-BrianMultilingualNeural",
+  "voice_b_rate": "+8%",
+  "voice_b_pitch": "+4Hz",
+  "privacy_status": "public",
+  "category_id": "23",
+  "made_for_kids": false,
+  "unlisted_wait_minutes": 12,
+  "publish_ist_hour": 6,
+  "video": {
+    "brand_tag": "@DoggoLogic",
+    "bgm_volume": 0.14,
+    "gl_renderer": "swangle"
+  },
+  "comment_moderation": {
+    "enabled": true,
+    "max_replies_per_run": 8
+  },
+  "ceo_agent": {
+    "enabled": true
+  },
+  "quality_manager": {
+    "max_attempts": 2,
+    "min_score": 8.6
+  },
+  "default_tags": [
+    "Shorts",
+    "YouTubeShorts",
+    "FunnyShorts",
+    "DogMemes",
+    "Comedy",
+    "Relatable",
+    "Sarcasm",
+    "FunnyDogs",
+    "ViralShorts"
+  ]
+}
