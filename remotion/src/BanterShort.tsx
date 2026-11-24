@@ -24,8 +24,11 @@ export const BanterShort: React.FC<BanterProps> = ({ audioUrl, brandTag, lines }
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  const active =
-    lines.find((l) => sec >= l.startSec && sec <= l.endSec + 0.14) ||
+  const activeIdx = Math.max(
+    0,
+    lines.findIndex((l) => sec >= l.startSec && sec <= l.endSec + 0.14)
+  );
+  const active = lines[activeIdx] ||
     lines[lines.length - 1] || {
       index: 0,
       speaker: "A",
@@ -37,16 +40,32 @@ export const BanterShort: React.FC<BanterProps> = ({ audioUrl, brandTag, lines }
       imageSrc: "",
     };
 
-  const localFrame = Math.max(0, frame - Math.floor(active.startSec * fps));
-  const pop = spring({ frame: localFrame, fps, config: { damping: 14, stiffness: 210 } });
-  const scale = interpolate(pop, [0, 1], [1.045, 1.0]);
-  const captionScale = interpolate(pop, [0, 1], [0.92, 1.0]);
+  const lineStartFrame = Math.floor(active.startSec * fps);
+  const lineDurFrames = Math.max(12, Math.ceil((active.endSec - active.startSec) * fps));
+  const localFrame = Math.max(0, frame - lineStartFrame);
+  const progress = Math.min(1, localFrame / lineDurFrames);
+
+  // Dynamic alternating Zoom-In & Zoom-Out + Punch-Zoom on shocked/angry/crying!
+  const isDramatic = active.emotion === "shocked" || active.emotion === "angry" || active.emotion === "crying";
+  const zoomIn = activeIdx % 2 === 0;
+  const baseScale = isDramatic
+    ? interpolate(progress, [0, 0.25, 1], [1.0, 1.18, 1.12])
+    : zoomIn
+      ? interpolate(progress, [0, 1], [1.0, 1.14])
+      : interpolate(progress, [0, 1], [1.14, 1.0]);
+
+  // Subtle comedic shake during the first 10 frames of dramatic reactions
+  const shakeX = isDramatic && localFrame < 10 ? Math.sin(localFrame * 2.6) * 9 : 0;
+  const shakeRot = isDramatic && localFrame < 10 ? Math.sin(localFrame * 2.1) * 1.4 : active.emotion === "smug" ? interpolate(progress, [0, 1], [-1.2, 1.2]) : 0;
+
+  const pop = spring({ frame: localFrame, fps, config: { damping: 12, stiffness: 230 } });
+  const captionScale = interpolate(pop, [0, 1], [0.88, 1.0]);
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#FFFFFF", justifyContent: "center", alignItems: "center" }}>
       {audioUrl ? <Audio src={staticFile(audioUrl)} /> : null}
 
-      {/* Center 4:5 Expressive Character Photo Frame (exact @Undefined_Girl viral style) */}
+      {/* Center 4:5 Expressive Meme Photo Frame with Zoom-In / Zoom-Out & Shake */}
       <div
         style={{
           width: 920,
@@ -54,7 +73,7 @@ export const BanterShort: React.FC<BanterProps> = ({ audioUrl, brandTag, lines }
           position: "relative",
           overflow: "hidden",
           backgroundColor: "#141414",
-          borderRadius: 6,
+          borderRadius: 8,
         }}
       >
         {active.imageSrc ? (
@@ -64,29 +83,28 @@ export const BanterShort: React.FC<BanterProps> = ({ audioUrl, brandTag, lines }
               width: "100%",
               height: "100%",
               objectFit: "cover",
-              transform: `scale(${scale})`,
+              transform: `translateX(${shakeX}px) scale(${baseScale}) rotate(${shakeRot}deg)`,
             }}
           />
         ) : null}
 
-        {/* Subtle bottom gradient for crisp caption readability */}
         <div
           style={{
             position: "absolute",
             left: 0,
             right: 0,
             bottom: 0,
-            height: 290,
-            background: "linear-gradient(to top, rgba(0,0,0,0.68), rgba(0,0,0,0))",
+            height: 300,
+            background: "linear-gradient(to top, rgba(0,0,0,0.72), rgba(0,0,0,0))",
           }}
         />
 
-        {/* Bold Yellow-Outlined Comedy Captions + Emoji */}
+        {/* Bold Yellow-Outlined Captions + Full-Color Emojis */}
         <div
           style={{
             position: "absolute",
-            left: 36,
-            right: 36,
+            left: 34,
+            right: 34,
             bottom: 58,
             textAlign: "center",
             transform: `scale(${captionScale})`,
@@ -109,7 +127,7 @@ export const BanterShort: React.FC<BanterProps> = ({ audioUrl, brandTag, lines }
         </div>
       </div>
 
-      {/* Clean @Handle Watermark on White Border Below Frame */}
+      {/* Clean @Handle Watermark on White Border */}
       <div
         style={{
           marginTop: 28,
