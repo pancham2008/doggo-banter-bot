@@ -107,6 +107,19 @@ def main() -> None:
 
             stage = f"comedy_script_a{attempt}"
             meta = generate_comedy_dialogue(used_topics=used_topics, pillar=chosen_pillar, feedback=combined_fb)
+            # Pre-render duplicate check: if topic/title already exists, auto-regenerate on a DIFFERENT pillar & topic!
+            past_keys = {str(x).strip().lower() for x in used_topics} | {
+                str(v.get("topic", "")).strip().lower() for v in live_hist[-40:]
+            } | {str(v.get("title", "")).strip().lower() for v in live_hist[-40:]}
+            if (
+                str(meta.get("topic", "")).strip().lower() in past_keys
+                or str(meta.get("title", "")).strip().lower() in past_keys
+            ) and attempt < max_attempts:
+                logger.warning("Duplicate comedy topic/title '%s' caught BEFORE render — auto-regenerating fresh topic!", meta.get("title"))
+                chosen_pillar = None  # Force a different comedy pillar on retry!
+                manager_feedback = f"DUPLICATE REJECTED: NEVER reuse '{meta.get('topic')}' or '{meta.get('title')}'. Write a 100% DIFFERENT funny topic!"
+                continue
+
             hf = run_comedy_hunter_and_fixer(meta, min_score=min_score)
             m1 = review_dialogue_stage(meta)
             logger.info("MANAGER 1 (Comedy Dialogue): approved=%s | hunter=%.1f/10 | %s", m1["approved"], hf["score"], m1["summary"])
