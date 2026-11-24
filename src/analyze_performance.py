@@ -93,11 +93,19 @@ def analyze_channel_performance(
     }
     best_pillar = max(avg_by_pillar, key=lambda k: avg_by_pillar[k]) if any(avg_by_pillar.values()) else COMEDY_TYPES[0]
 
-    # 80/20 winner-exploit vs exploration across all 5 comedy pillars
-    if any(avg_by_pillar.values()) and random.random() < 0.75:
+    # Never repeat the exact same comedy pillar twice on the same day (guarantees 2 fresh Shorts/day!)
+    today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    used_today = {
+        str(v.get("pillar") or v.get("video_type") or "")
+        for v in history[-5:]
+        if str(v.get("uploaded_at", "")).startswith(today_utc)
+    }
+    fresh_pillars = [p for p in COMEDY_TYPES if p not in used_today] or COMEDY_TYPES
+
+    if any(avg_by_pillar.values()) and best_pillar in fresh_pillars and random.random() < 0.75:
         chosen_pillar = best_pillar
     else:
-        chosen_pillar = random.choice(COMEDY_TYPES)
+        chosen_pillar = random.choice(fresh_pillars)
     chosen_hook = random.choice(COMEDY_HOOKS)
 
     # Viral Part-2 detector (>= 2x average views and >= 200 views)
