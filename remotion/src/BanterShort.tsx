@@ -94,7 +94,7 @@ export const BanterShort: React.FC<BanterProps> = ({ audioUrl, brandTag, lines }
         >
           <span
             style={{
-              fontFamily: "DejaVu Sans, Arial, sans-serif",
+              fontFamily: "DejaVu Sans, 'Noto Color Emoji', Arial, sans-serif",
               fontWeight: 900,
               fontSize: 54,
               lineHeight: 1.24,
@@ -113,7 +113,7 @@ export const BanterShort: React.FC<BanterProps> = ({ audioUrl, brandTag, lines }
       <div
         style={{
           marginTop: 28,
-          fontFamily: "DejaVu Sans, Arial, sans-serif",
+          fontFamily: "DejaVu Sans, 'Noto Color Emoji', Arial, sans-serif",
           fontSize: 34,
           fontWeight: 600,
           color: "#222222",
