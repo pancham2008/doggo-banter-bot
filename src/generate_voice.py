@@ -38,7 +38,7 @@ def generate_dual_voiceover(
     voice_b: str = "en-US-BrianMultilingualNeural",
     voice_b_rate: str = "+8%",
     voice_b_pitch: str = "+4Hz",
-    gap_sec: float = 0.14,
+    gap_sec: float = 0.08,
 ) -> list[dict[str, Any]]:
     """Generate per-line MP3s for Speaker A & B, trim trailing silence, stitch with snappy 0.14s comedy beats."""
     mp3_path.parent.mkdir(parents=True, exist_ok=True)

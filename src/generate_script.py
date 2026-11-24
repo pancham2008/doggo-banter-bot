@@ -128,7 +128,7 @@ MANDATORY VIRAL COMEDY RULES:
 1. INSTANT 1-SECOND HOOK: Line 1 drops straight into a hilarious question or absurd confession (NO "Hey guys", NO setup narration).
 2. RAPID-FIRE PING-PONG BANTER: Write 16 to 22 ultra-snappy back-and-forth dialogue lines between Speaker "A" (Sassy Troll Shiba) and Speaker "B" (Confused Innocent Pug). Most lines should be 2 to 10 words!
 3. ESCALATING ABSURDITY & SAVAGE PUNCHLINE: Build a tight comedy trap or twist that makes viewers replay and send to their best friend.
-4. NATURAL AMERICAN SPOKEN ENGLISH: Sound like two real Gen-Z/Millennial best friends roasting each other. Keep it YouTube monetization-safe (PG-13 dark humor/sarcasm is great, NO slurs, NO real violence instructions).
+4. HUMAN-RELATABLE BEST-FRIEND BANTER ONLY (CRITICAL!): Even though the visuals are funny dogs, NEVER mention dog treats, bones, barking, mailmen, or being dogs! Talk 100% like two hilarious Gen-Z/Millennial HUMAN best friends (broke friends, money vs friendship, petty arguments, fake apologies, unhinged AI advice, texting drama, bad dad jokes). Keep it YouTube monetization-safe (PG-13 dark sarcasm is great, NO slurs, NO real violence).
 5. EMOTIONS & EMOJIS: Tag each line with emotion from ["smug", "confused", "shocked", "angry", "crying", "deadpan"] and 1-2 expressive emojis (e.g. "😏", "😭", "😑", "💀").
 6. TOTAL WORD COUNT: 95 to 145 words total (30 to 48 seconds — high replay sweet spot!).
 

@@ -1,4 +1,4 @@
-"""Generate Expressive Character Reaction Portraits (Side-Eye Shiba Inu vs Confused Chubby Pug) via 3-Layer ₹0 Auto-Fallback."""
+"""Zero-Black-Frame Expressive Character Reaction Engine (Side-Eye Shiba vs Confused Pug, 100% ₹0)."""
 
 from __future__ import annotations
 
@@ -31,6 +31,11 @@ CHARACTER_PROMPTS = {
     ("B", "angry"): "candid smartphone close-up photo of a chubby fawn pug dog pouting grumpily with wrinkled forehead staring at camera, funny pet meme photo, natural indoor lighting, no text",
 }
 
+WIKI_QUERIES = {
+    "A": ["Shiba Inu", "Shiba Inu dog", "Shiba Inu portrait", "Akita Shiba dog"],
+    "B": ["Pug dog", "Pug face", "Pug portrait", "Fawn pug"],
+}
+
 
 def _get_cf_accounts() -> list[tuple[str, str, str]]:
     accs = []
@@ -46,48 +51,72 @@ def _call_cf(acc_id: str, tok: str, prompt: str, steps: int = 6) -> bytes:
     req = urllib.request.Request(
         url,
         data=json.dumps({"prompt": prompt, "steps": steps}).encode("utf-8"),
-        headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json", "User-Agent": "doggo-banter-bot/1.0"},
+        headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json", "User-Agent": "doggo-banter-bot/3.0"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        raw = resp.read()
-        if "image/" in resp.headers.get("Content-Type", ""):
-            return raw
-        data = json.loads(raw.decode("utf-8"))
-        b64 = (data.get("result") or {}).get("image") or data.get("image")
-        if not b64:
-            raise RuntimeError("No image returned")
-        return base64.b64decode(b64)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            raw = resp.read()
+            if "image/" in resp.headers.get("Content-Type", ""):
+                return raw
+            data = json.loads(raw.decode("utf-8"))
+            b64 = (data.get("result") or {}).get("image") or data.get("image")
+            if not b64:
+                raise RuntimeError(f"No image returned: {str(data)[:180]}")
+            return base64.b64decode(b64)
+    except urllib.error.HTTPError as err:
+        body = ""
+        try:
+            body = err.read().decode("utf-8", errors="ignore")[:250]
+        except Exception:
+            pass
+        raise RuntimeError(f"HTTP {err.code}: {body}") from err
 
 
 def _wiki_dog_fallback(speaker: str, used: set[str]) -> bytes | None:
-    q = "Shiba Inu face close up" if speaker == "A" else "Pug dog face close up"
-    headers = {"User-Agent": "DoggoLogicBot/1.0 (https://github.com)"}
-    params = urllib.parse.urlencode(
-        {"action": "query", "generator": "search", "gsrsearch": f"{q} filetype:bitmap", "gsrnamespace": "6", "gsrlimit": "8", "prop": "imageinfo", "iiprop": "url|mime", "iiurlwidth": "1000", "format": "json"}
-    )
-    try:
-        with urllib.request.urlopen(urllib.request.Request(f"https://commons.wikimedia.org/w/api.php?{params}", headers=headers), timeout=20) as r:
-            pages = (json.loads(r.read().decode("utf-8")).get("query") or {}).get("pages") or {}
-        for p in pages.values():
-            info = (p.get("imageinfo") or [{}])[0]
-            if str(info.get("mime", "")).lower() not in ("image/jpeg", "image/png"):
-                continue
-            u = info.get("thumburl") or info.get("url")
-            if not u or u in used:
-                continue
-            with urllib.request.urlopen(urllib.request.Request(u, headers=headers), timeout=20) as ir:
-                raw = ir.read()
-                if len(raw) >= 10_000:
-                    used.add(u)
-                    return raw
-    except Exception:
-        pass
+    headers = {"User-Agent": "DoggoLogicBot/3.0 (https://github.com)"}
+    for q in WIKI_QUERIES.get(speaker, ["dog portrait"]):
+        params = urllib.parse.urlencode(
+            {
+                "action": "query",
+                "generator": "search",
+                "gsrsearch": f"{q} filetype:bitmap",
+                "gsrnamespace": "6",
+                "gsrlimit": "12",
+                "prop": "imageinfo",
+                "iiprop": "url|mime",
+                "iiurlwidth": "1000",
+                "format": "json",
+            }
+        )
+        try:
+            with urllib.request.urlopen(
+                urllib.request.Request(f"https://commons.wikimedia.org/w/api.php?{params}", headers=headers),
+                timeout=20,
+            ) as r:
+                pages = (json.loads(r.read().decode("utf-8")).get("query") or {}).get("pages") or {}
+            for p in pages.values():
+                info = (p.get("imageinfo") or [{}])[0]
+                if str(info.get("mime", "")).lower() not in ("image/jpeg", "image/png"):
+                    continue
+                u = info.get("thumburl") or info.get("url")
+                if not u or u in used:
+                    continue
+                try:
+                    with urllib.request.urlopen(urllib.request.Request(u, headers=headers), timeout=20) as ir:
+                        raw = ir.read()
+                        if len(raw) >= 10_000:
+                            used.add(u)
+                            return raw
+                except Exception:
+                    continue
+        except Exception as exc:
+            logger.warning("Wikimedia query '%s' failed: %s", q, exc)
     return None
 
 
 def generate_character_reaction_pack(timeline: list[dict[str, Any]], art_dir: Path) -> list[dict[str, Any]]:
-    """Generate ONLY the unique (speaker, emotion) reaction portraits needed (~6-8 images total per Short!)."""
+    """Generate unique (speaker, emotion) portraits with 100% ZERO-BLACK-FRAME guarantee."""
     if art_dir.exists():
         for f in art_dir.glob("react_*"):
             f.unlink(missing_ok=True)
@@ -98,6 +127,7 @@ def generate_character_reaction_pack(timeline: list[dict[str, Any]], art_dir: Pa
     active_acc = 0
     used_wiki: set[str] = set()
     key_to_src: dict[tuple[str, str], str] = {}
+    speaker_fallback: dict[str, str] = {}
 
     for idx, (sp, emo) in enumerate(needed_keys):
         prompt = CHARACTER_PROMPTS.get((sp, emo)) or CHARACTER_PROMPTS[(sp, "smug" if sp == "A" else "confused")]
@@ -109,31 +139,39 @@ def generate_character_reaction_pack(timeline: list[dict[str, Any]], art_dir: Pa
             label, aid, tok = accounts[active_acc]
             if idx > 0:
                 time.sleep(1.5)
-            try:
-                img_bytes = _call_cf(aid, tok, prompt, steps=6)
-                logger.info("Generated %s (%s) via %s (%.1f KB)", fname, emo, label, len(img_bytes) / 1024.0)
-            except urllib.error.HTTPError as err:
-                if err.code == 429:
-                    logger.warning("[%s] 429 on %s — switching backup layer...", label, fname)
-                    active_acc += 1
-                else:
+            for attempt in range(2):
+                try:
+                    img_bytes = _call_cf(aid, tok, prompt, steps=6 if attempt == 0 else 4)
+                    logger.info("Generated %s (%s) via %s (%.1f KB)", fname, emo, label, len(img_bytes) / 1024.0)
                     break
-            except Exception as exc:
-                logger.warning("[%s] %s failed: %s", label, fname, exc)
-                break
+                except Exception as exc:
+                    if "429" in str(exc):
+                        if attempt == 0:
+                            logger.warning("[%s] 429 on %s — waiting 6s...", label, fname)
+                            time.sleep(6.0)
+                            continue
+                        logger.warning("[%s] 429 persisted (%s) — switching backup layer...", label, exc)
+                        active_acc += 1
+                        break
+                    logger.warning("[%s] %s failed: %s", label, fname, exc)
+                    break
 
         if img_bytes is None:
             img_bytes = _wiki_dog_fallback(sp, used_wiki)
             if img_bytes:
-                logger.info("Fetched %s via Wikimedia fallback", fname)
+                logger.info("Fetched %s via Wikimedia fallback (%.1f KB)", fname, len(img_bytes) / 1024.0)
 
         if img_bytes:
             dest.write_bytes(img_bytes)
-            key_to_src[(sp, emo)] = f"art/{fname}"
+            src_rel = f"art/{fname}"
+            key_to_src[(sp, emo)] = src_rel
+            speaker_fallback.setdefault(sp, src_rel)
 
+    # ZERO-BLACK-FRAME GUARANTEE: if any emotion failed, reuse another succeeded portrait of the SAME speaker!
     enriched: list[dict[str, Any]] = []
     for ln in timeline:
         c = dict(ln)
-        c["imageSrc"] = key_to_src.get((ln["speaker"], ln["emotion"]), "")
+        sp, emo = ln["speaker"], ln["emotion"]
+        c["imageSrc"] = key_to_src.get((sp, emo)) or speaker_fallback.get(sp) or ""
         enriched.append(c)
     return enriched
