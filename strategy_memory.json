@@ -1,10 +1,13 @@
 {
+  "updated_at": "2026-11-24T10:32:19.762211+00:00",
+  "best_pillar": "circular_logic_trap",
+  "chosen_pillar": "petty_bestie_argument",
+  "chosen_hook": "absurd_either_or",
   "active_pillars": [
     "circular_logic_trap",
     "unhinged_ai_therapist",
     "petty_bestie_argument",
     "savage_bad_jokes",
     "petty_revenge_twist"
-  ],
-  "best_pillar": "circular_logic_trap"
+  ]
 }

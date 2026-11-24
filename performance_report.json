@@ -1,1 +1,17 @@
-{}
+{
+  "updated_at": "2026-11-24T10:32:19.762211+00:00",
+  "totals": {
+    "total_videos": 0,
+    "total_views": 0,
+    "total_likes": 0,
+    "total_comments": 0
+  },
+  "best_pillar": "circular_logic_trap",
+  "avg_by_pillar": {
+    "circular_logic_trap": 0.0,
+    "unhinged_ai_therapist": 0.0,
+    "petty_bestie_argument": 0.0,
+    "savage_bad_jokes": 0.0,
+    "petty_revenge_twist": 0.0
+  }
+}
