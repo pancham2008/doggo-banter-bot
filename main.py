@@ -1,28 +1,43 @@
-"""@DoggoLogic — Zero-Cost USA 2-Character Comedy Banter Shorts Factory (Daily 2 Shorts)."""
+"""@DoggoLogic v2 — Full-Brain Parity with @PanchamDocs:
+1. Auto-Reply Comments + Viewer Idea Mining
+2. YouTube Performance Analytics + 80/20 Winner Pillar + Viral Part-2 Trigger
+3. AI Channel CEO Agent (7d Title Rewrite + 14d Flop Cleanup)
+4. Live USA Trends + Comedy Viral SEO Tags & Hashtags Agent
+5. Dedicated Agent 1 (Comedy Flaw Hunter) + Agent 2 (Comedy Flaw Fixer)
+6. Strict Stage Managers + Best-Candidate Publish Guarantee + Forever Visual Memory
+7. Instant Unlisted Telegram Preview -> 12m HD Check -> Public + Final Telegram Report
+"""
 
 from __future__ import annotations
 
 import argparse
 import os
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
+from src.analyze_performance import analyze_channel_performance, load_history, save_history
 from src.channel_ceo_agent import run_ceo_channel_audit
+from src.fetch_trending import fetch_usa_comedy_trends, optimize_comedy_seo
 from src.flaw_hunter_fixer_agents import run_comedy_hunter_and_fixer
 from src.generate_script import generate_comedy_dialogue, load_used_topics, save_used_topic
 from src.generate_voice import generate_dual_voiceover
 from src.notify_telegram import send_failure_alert, send_telegram_report
+from src.quality_manager import delete_rejected_artifacts
 from src.render_video import render_banter_video
 from src.reply_comments import auto_reply_recent_comments
+from src.stage_managers import review_audio_stage, review_dialogue_stage, review_final_video_stage
 from src.upload_youtube import upload_short
 from src.utils import atomic_write_json, cleanup_temp_outputs, get_logger, safe_read_json
+from src.visual_evolution_agents import evolve_visual_memory_after_run
 
 logger = get_logger("main")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="USA 2-Character Comedy Banter Shorts Factory")
+    parser = argparse.ArgumentParser(description="USA Doggo Comedy Banter Factory v2 (Full-Brain)")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--config", default="config.json")
     args = parser.parse_args()
@@ -31,74 +46,150 @@ def main() -> None:
     config = safe_read_json(root / args.config, {})
     used_topics_path = root / "used_topics.json"
     history_path = root / "video_history.json"
+    report_path = root / "performance_report.json"
+    strategy_path = root / "strategy_memory.json"
     replied_path = root / "replied_comments.json"
     ceo_log_path = root / "ceo_decisions.json"
+    visual_mem_path = root / "visual_memory.json"
+    trending_ideas_path = root / "trending_ideas.json"
     out_dir = root / "output"
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    qc_cfg = config.get("quality_manager", {})
+    max_attempts = int(os.environ.get("MAX_QC_ATTEMPTS", str(qc_cfg.get("max_attempts", 2))))
+    min_score = float(qc_cfg.get("min_score", 8.6))
+
     stage = "init"
     try:
-        history = safe_read_json(history_path, [])
         stage = "comments"
-        auto_reply_recent_comments(
-            history,
+        past_videos = load_history(history_path)
+        logger.info("[1/7] Moderating viewer comments & mining comedy ideas...")
+        viewer_questions = auto_reply_recent_comments(
+            past_videos,
             replied_path,
             max_replies_per_run=int(config.get("comment_moderation", {}).get("max_replies_per_run", 8)),
             enabled=bool(config.get("comment_moderation", {}).get("enabled", True)),
         )
 
-        stage = "ceo_audit"
-        ceo_res = run_ceo_channel_audit(history, ceo_log_path, config.get("ceo_agent", {}), dry_run=args.dry_run)
+        stage = "analytics_and_ceo"
+        logger.info("[2/7] Running YouTube Analytics (80/20 Growth) + AI Channel CEO Agent...")
+        strategy = analyze_channel_performance(
+            history_path=history_path,
+            report_path=report_path,
+            strategy_path=strategy_path,
+            viewer_questions=viewer_questions,
+        )
+        live_hist = load_history(history_path)
+        ceo_res = run_ceo_channel_audit(live_hist, ceo_log_path, config.get("ceo_agent", {}), dry_run=args.dry_run)
         if ceo_res["actions"] and not args.dry_run:
-            atomic_write_json(history_path, history)
+            save_history(history_path, live_hist)
+        logger.info("CEO Agent: %s", ceo_res["summary"])
 
-        stage = "comedy_script"
+        stage = "usa_trends"
+        logger.info("[2b/7] Fetching live USA Trends pulse...")
+        trending_context = fetch_usa_comedy_trends(ideas_save_path=trending_ideas_path)
+
         used_topics = load_used_topics(used_topics_path)
-        meta = generate_comedy_dialogue(used_topics=used_topics)
-        hf = run_comedy_hunter_and_fixer(meta, min_score=float(config.get("quality_manager", {}).get("min_score", 8.6)))
-        logger.info("Comedy Hunter+Fixer: %.1f/10 | %s", hf["score"], hf["verdict"])
+        chosen_pillar = strategy["chosen_type"]
+        part2_target = strategy["part2_target"]
 
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-        mp3_path = out_dir / f"voice_{stamp}.mp3"
-        tl_path = out_dir / f"timeline_{stamp}.json"
-        mp4_path = out_dir / f"short_{stamp}.mp4"
+        manager_feedback = ""
+        approved_meta = None
+        approved_video: Path | None = None
+        final_scores: dict[str, float] = {}
+        best_candidate: dict[str, Any] | None = None
 
-        stage = "dual_voice"
-        timeline = generate_dual_voiceover(
-            lines=meta["lines"],
-            mp3_path=mp3_path,
-            timeline_json_path=tl_path,
-            voice_a=config.get("voice_a", "en-US-AvaMultilingualNeural"),
-            voice_a_rate=config.get("voice_a_rate", "+10%"),
-            voice_a_pitch=config.get("voice_a_pitch", "+8Hz"),
-            voice_b=config.get("voice_b", "en-US-BrianMultilingualNeural"),
-            voice_b_rate=config.get("voice_b_rate", "+8%"),
-            voice_b_pitch=config.get("voice_b_pitch", "+4Hz"),
-        )
+        for attempt in range(1, max_attempts + 1):
+            if attempt > 1:
+                time.sleep(15.0)
+            logger.info("=== COMEDY PRODUCTION ATTEMPT %d/%d ===", attempt, max_attempts)
+            combined_fb = f"{strategy['feedback_text']}\n{trending_context}\n{manager_feedback}".strip()
 
-        stage = "render_video"
-        vcfg = config.get("video", {})
-        render_banter_video(
-            audio_path=mp3_path,
-            timeline=timeline,
-            output_mp4=mp4_path,
-            brand_tag=vcfg.get("brand_tag", config.get("channel_handle", "@DoggoLogic")),
-            bgm_volume=float(vcfg.get("bgm_volume", 0.14)),
-            gl_renderer=str(vcfg.get("gl_renderer", "swangle")),
-        )
+            stage = f"comedy_script_a{attempt}"
+            meta = generate_comedy_dialogue(used_topics=used_topics, pillar=chosen_pillar, feedback=combined_fb)
+            hf = run_comedy_hunter_and_fixer(meta, min_score=min_score)
+            m1 = review_dialogue_stage(meta)
+            logger.info("MANAGER 1 (Comedy Dialogue): approved=%s | hunter=%.1f/10 | %s", m1["approved"], hf["score"], m1["summary"])
+            if not m1["approved"] and attempt < max_attempts:
+                manager_feedback = f"FIX: {m1['fixes']}"
+                continue
+
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+            mp3_path = out_dir / f"voice_{stamp}_a{attempt}.mp3"
+            tl_path = out_dir / f"timeline_{stamp}_a{attempt}.json"
+            mp4_path = out_dir / f"short_{stamp}_a{attempt}.mp4"
+
+            stage = f"dual_voice_a{attempt}"
+            timeline = generate_dual_voiceover(
+                lines=meta["lines"],
+                mp3_path=mp3_path,
+                timeline_json_path=tl_path,
+                voice_a=config.get("voice_a", "en-US-AvaMultilingualNeural"),
+                voice_a_rate=config.get("voice_a_rate", "+10%"),
+                voice_a_pitch=config.get("voice_a_pitch", "+8Hz"),
+                voice_b=config.get("voice_b", "en-US-BrianMultilingualNeural"),
+                voice_b_rate=config.get("voice_b_rate", "+8%"),
+                voice_b_pitch=config.get("voice_b_pitch", "+4Hz"),
+            )
+            m2 = review_audio_stage(mp3_path, timeline)
+            logger.info("MANAGER 2 (Dual Audio): approved=%s | %.1f/10 | %s", m2["approved"], m2["score"], m2["summary"])
+            if not m2["approved"] and attempt < max_attempts:
+                delete_rejected_artifacts(mp3_path, tl_path)
+                manager_feedback = f"AUDIO FIX: {m2['fixes']}"
+                continue
+
+            stage = f"render_video_a{attempt}"
+            vcfg = config.get("video", {})
+            render_banter_video(
+                audio_path=mp3_path,
+                timeline=timeline,
+                output_mp4=mp4_path,
+                brand_tag=vcfg.get("brand_tag", config.get("channel_handle", "@DoggoLogic")),
+                bgm_volume=float(vcfg.get("bgm_volume", 0.14)),
+                gl_renderer=str(vcfg.get("gl_renderer", "swangle")),
+            )
+
+            rendered_lines = safe_read_json(root / "remotion" / "render_props.json", {}).get("lines", [])
+            m3 = review_final_video_stage(mp4_path, rendered_lines)
+            logger.info("MANAGER 3 (Final MP4): approved=%s | %.1f/10 | %s", m3["approved"], m3["score"], m3["summary"])
+            cur_scores = {"comedy": hf["score"], "audio": m2["score"], "video": m3["score"]}
+
+            if m3["approved"]:
+                approved_meta, approved_video, final_scores = meta, mp4_path, cur_scores
+                evolve_visual_memory_after_run(visual_mem_path, meta["topic"], hf["score"], hf["verdict"])
+                break
+
+            if m3.get("technical_ok"):
+                best_candidate = {"meta": meta, "video": mp4_path, "scores": cur_scores, "hf": hf}
+            else:
+                delete_rejected_artifacts(mp4_path, mp3_path, tl_path)
+                manager_feedback = f"VIDEO FIX: {m3['fixes']}"
+
+        if (not approved_video or not approved_meta) and best_candidate:
+            approved_meta = best_candidate["meta"]
+            approved_video = best_candidate["video"]
+            final_scores = best_candidate["scores"]
+
+        if not approved_video or not approved_meta:
+            raise RuntimeError(f"All attempts failed technical integrity: {manager_feedback}")
+
+        stage = "usa_comedy_seo"
+        logger.info("[5b/7] USA Comedy SEO Agent optimizing Title, 15 Tags & 12 Hashtags...")
+        approved_meta = optimize_comedy_seo(approved_meta, trending_context=trending_context)
 
         if args.dry_run:
-            logger.info("Dry-run complete -> %s", mp4_path.name)
+            logger.info("[6/7] Dry-run complete -> %s (%s)", approved_video.name, final_scores)
             cleanup_temp_outputs(out_dir, keep_latest=2)
             return
 
         stage = "youtube_upload"
         wait_mins = int(os.environ.get("UNLISTED_WAIT_MINUTES", str(config.get("unlisted_wait_minutes", 12))))
-        tags = list(dict.fromkeys(list(meta.get("tags", [])) + list(config.get("default_tags", []))))[:15]
+        tags = list(dict.fromkeys(list(approved_meta.get("tags", [])) + list(config.get("default_tags", []))))[:15]
+        history = load_history(history_path)
         result = upload_short(
-            video_path=mp4_path,
-            title=meta["title"],
-            description=meta["description"],
+            video_path=approved_video,
+            title=approved_meta["title"],
+            description=approved_meta["description"],
             tags=tags,
             privacy_status=config.get("privacy_status", "public"),
             category_id=str(config.get("category_id", "23")),
@@ -106,31 +197,42 @@ def main() -> None:
             unlisted_wait_minutes=wait_mins,
             schedule_ist_hour=config.get("publish_ist_hour", 6),
             history=history,
-            topic=meta["topic"],
+            topic=approved_meta["topic"],
         )
-        save_used_topic(used_topics_path, meta["topic"])
+        save_used_topic(used_topics_path, approved_meta["topic"])
+        if part2_target:
+            for it in history:
+                if it.get("video_id") == part2_target.get("video_id"):
+                    it["part2_done"] = True
         history.append(
             {
                 "video_id": result.get("video_id", ""),
                 "url": result.get("url", ""),
-                "topic": meta["topic"],
-                "title": meta["title"],
-                "pillar": meta.get("pillar", ""),
+                "topic": approved_meta["topic"],
+                "title": approved_meta["title"],
+                "pillar": approved_meta.get("pillar", chosen_pillar),
                 "uploaded_at": datetime.now(timezone.utc).isoformat(),
                 "privacy_status": result.get("privacy_status", "public"),
+                "manager_scores": final_scores,
+                "metrics_status": "pending",
+                "views": None,
+                "likes": None,
+                "comments": None,
+                "score": 0,
             }
         )
-        atomic_write_json(history_path, history)
+        save_history(history_path, history)
 
         stage = "telegram_report"
+        avg_s = round(sum(final_scores.values()) / max(1, len(final_scores)), 1)
         send_telegram_report(
-            title=f"[COMEDY {hf['score']}/10] {meta['title']}",
-            topic=f"[{meta.get('pillar')}] {meta['topic']}",
+            title=f"[DOGGO {avg_s}/10] {approved_meta['title']}",
+            topic=f"[{approved_meta.get('pillar')}] {approved_meta['topic']} | {ceo_res['summary']}",
             url=result.get("url", ""),
-            hook_style=meta.get("pillar", "banter"),
-            is_part2=False,
-            best_hook=meta.get("pillar", "banter"),
-            totals={"total_videos": len(history), "total_views": 0, "total_likes": 0, "total_comments": 0},
+            hook_style=strategy["chosen_hook"],
+            is_part2=bool(part2_target),
+            best_hook=strategy["best_type"],
+            totals=strategy["totals"],
             privacy_status=result.get("processing_status", "public"),
         )
         cleanup_temp_outputs(out_dir, keep_latest=2)
