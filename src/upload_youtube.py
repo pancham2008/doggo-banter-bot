@@ -146,13 +146,24 @@ def compute_next_ist_publish_at(target_ist_hour: int = 6, target_ist_minute: int
 
 
 def check_duplicate_upload(history: list[dict[str, Any]], topic: str, title: str) -> bool:
-    today_prefix = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    """Prevent accidental double-upload within 30 minutes while cleanly allowing 2 distinct daily Shorts."""
+    now_utc = datetime.now(timezone.utc)
     t_low = topic.strip().lower()
     ti_low = title.strip().lower()
-    for item in history:
-        if str(item.get("uploaded_at", "")).startswith(today_prefix):
-            if str(item.get("topic", "")).strip().lower() == t_low or str(item.get("title", "")).strip().lower() == ti_low:
+    for item in history[-10:]:
+        ts = str(item.get("uploaded_at", ""))
+        if not ts:
+            continue
+        try:
+            dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+            age_mins = abs((now_utc - dt).total_seconds()) / 60.0
+            if age_mins <= 30.0 and (
+                str(item.get("topic", "")).strip().lower() == t_low
+                or str(item.get("title", "")).strip().lower() == ti_low
+            ):
                 return True
+        except Exception:
+            pass
     return False
 
 
