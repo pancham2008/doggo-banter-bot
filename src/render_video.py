@@ -1,4 +1,4 @@
-"""Render viral @Undefined_Girl-style White-Frame 2-Character Comedy Short via Remotion + bouncy comedy BGM."""
+"""Render viral White-Frame 2-Character Comedy Short with lively quirky BGM, funny SFX (Pop/Boing/Vine-Boom) & dynamic zoom/shake."""
 
 from __future__ import annotations
 
@@ -30,25 +30,84 @@ def _probe_duration(path: Path) -> float:
 
 
 def build_comedy_pizzicato_bgm(duration: float, out_wav: Path, sr: int = 22050) -> Path:
-    """Light, sneaky comedic pizzicato loop (100% original & copyright-free)."""
-    n = int((duration + 0.8) * sr)
+    """Lively, cheeky cartoon-comedy pizzicato + bouncy bass loop (100% original & copyright-free)."""
+    n = int((duration + 1.0) * sr)
     buf = np.zeros(n, dtype=np.float32)
-    step_sec = 0.25  # 120 BPM eighth-note bouncy plucks
-    notes = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23]
-    pluck_n = int(0.18 * sr)
-    pt = np.linspace(0.0, 0.18, pluck_n, endpoint=False, dtype=np.float32)
+    step_sec = 0.22  # 136 BPM upbeat sneaky comedy groove
+    melody = [329.63, 392.00, 440.00, 392.00, 349.23, 392.00, 523.25, 440.00]
+    bass = [130.81, 0.0, 164.81, 0.0, 146.83, 0.0, 196.00, 0.0]
+
+    pluck_n = int(0.16 * sr)
+    pt = np.linspace(0.0, 0.16, pluck_n, endpoint=False, dtype=np.float32)
+    bass_n = int(0.20 * sr)
+    bt = np.linspace(0.0, 0.20, bass_n, endpoint=False, dtype=np.float32)
+
     t_cur = 0.0
     idx = 0
-    while t_cur < duration:
-        f = notes[idx % len(notes)]
-        pluck = (0.65 * np.sin(2.0 * np.pi * f * pt) + 0.25 * np.sin(2.0 * np.pi * (f * 2.0) * pt)) * np.exp(-16.0 * pt)
+    while t_cur < duration + 0.5:
         pos = int(t_cur * sr)
+        f = melody[idx % len(melody)]
+        pluck = (0.60 * np.sin(2.0 * np.pi * f * pt) + 0.28 * np.sin(2.0 * np.pi * (f * 2.0) * pt)) * np.exp(-15.0 * pt)
         end = min(n, pos + pluck_n)
-        buf[pos:end] += pluck[: end - pos] * 0.45
+        buf[pos:end] += pluck[: end - pos] * 0.42
+
+        bf = bass[idx % len(bass)]
+        if bf > 0:
+            bwave = np.sin(2.0 * np.pi * bf * bt) * np.exp(-11.0 * bt)
+            bend = min(n, pos + bass_n)
+            buf[pos:bend] += bwave[: bend - pos] * 0.36
+
         t_cur += step_sec
         idx += 1
 
-    buf = np.clip(buf, -0.9, 0.9)
+    buf = np.clip(buf, -0.92, 0.92)
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes((buf * 32767).astype(np.int16).tobytes())
+    return out_wav
+
+
+def build_funny_sfx_wav(duration: float, timeline: list[dict[str, Any]], out_wav: Path, sr: int = 22050) -> Path:
+    """Synthesize funny cartoon comedy SFX: Pop on cuts, Boing on confused/crying, Vine-Boom on savage twists."""
+    n = int((duration + 1.0) * sr)
+    buf = np.zeros(n, dtype=np.float32)
+
+    # 1. Cartoon Pop/Bloop (frequency sweep up)
+    pn = int(0.09 * sr)
+    pt = np.linspace(0.0, 0.09, pn, endpoint=False, dtype=np.float32)
+    pop = np.sin(2.0 * np.pi * np.cumsum(380.0 + 750.0 * (pt / 0.09)) / float(sr)).astype(np.float32) * np.exp(-22.0 * pt)
+
+    # 2. Silly Cartoon Boing (wobbly spring)
+    bn = int(0.28 * sr)
+    bt = np.linspace(0.0, 0.28, bn, endpoint=False, dtype=np.float32)
+    boing_f = 240.0 + 180.0 * (bt / 0.28) + 45.0 * np.sin(2.0 * np.pi * 24.0 * bt)
+    boing = np.sin(2.0 * np.pi * np.cumsum(boing_f) / float(sr)).astype(np.float32) * np.exp(-7.5 * bt)
+
+    # 3. Dramatic Meme Vine-Boom (punchy sub-bass drop)
+    vn = int(0.42 * sr)
+    vt = np.linspace(0.0, 0.42, vn, endpoint=False, dtype=np.float32)
+    boom = np.sin(2.0 * np.pi * np.cumsum(115.0 * np.exp(-9.0 * vt) + 38.0) / float(sr)).astype(np.float32) * np.exp(-6.2 * vt)
+
+    def _place(sec: float, clip: np.ndarray, gain: float) -> None:
+        pos = int(max(0.0, sec) * sr)
+        if pos < n:
+            end = min(n, pos + len(clip))
+            buf[pos:end] += clip[: end - pos] * gain
+
+    for i, ln in enumerate(timeline):
+        ts = float(ln.get("startSec", 0.0))
+        emo = str(ln.get("emotion", "")).lower()
+        is_last = i == len(timeline) - 1
+        if is_last or emo in ("shocked", "angry"):
+            _place(ts, boom, 0.78 if is_last else 0.52)
+        elif emo in ("confused", "crying") and i % 2 == 1:
+            _place(ts, boing, 0.36)
+        elif i > 0 and i % 2 == 0:
+            _place(ts, pop, 0.32)
+
+    buf = np.clip(buf, -0.95, 0.95)
     with wave.open(str(out_wav), "wb") as wf:
         wf.setnchannels(1)
         wf.setsampwidth(2)
@@ -78,7 +137,7 @@ def render_banter_video(
     timeline: list[dict[str, Any]],
     output_mp4: Path,
     brand_tag: str = "@DoggoLogic",
-    bgm_volume: float = 0.14,
+    bgm_volume: float = 0.16,
     gl_renderer: str = "swangle",
 ) -> Path:
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -87,23 +146,43 @@ def render_banter_video(
     public_dir = remotion_dir / "public"
     public_dir.mkdir(parents=True, exist_ok=True)
 
-    duration = _probe_duration(audio_path)
+    # Add 0.45s tail pad so the final punchline NEVER cuts off!
+    duration = round(_probe_duration(audio_path) + 0.45, 2)
     enriched_lines = generate_character_reaction_pack(timeline, public_dir / "art")
 
     tmp_bgm = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
+    tmp_sfx = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
     tmp_bgm.close()
+    tmp_sfx.close()
     mixed_audio = public_dir / "mixed_audio.mp3"
     try:
         build_comedy_pizzicato_bgm(duration, Path(tmp_bgm.name))
-        fc = f"[0:a]asplit=2[vo][sc];[1:a]volume={bgm_volume}[bg];[bg][sc]sidechaincompress=threshold=0.04:ratio=5:attack=20:release=200[bgd];[vo][bgd]amix=inputs=2:duration=first[aout]"
+        build_funny_sfx_wav(duration, enriched_lines, Path(tmp_sfx.name))
+        fc = (
+            f"[0:a]apad=pad_dur=0.45,asplit=2[vo][sc];"
+            f"[1:a]volume={bgm_volume}[bg];"
+            f"[bg][sc]sidechaincompress=threshold=0.04:ratio=5:attack=20:release=200[bgd];"
+            f"[2:a]volume=0.52[fx];"
+            f"[vo][bgd][fx]amix=inputs=3:duration=first:dropout_transition=2[aout]"
+        )
         subprocess.run(
-            ["ffmpeg", "-y", "-i", str(audio_path), "-stream_loop", "-1", "-i", tmp_bgm.name, "-filter_complex", fc, "-map", "[aout]", "-c:a", "libmp3lame", "-b:a", "192k", str(mixed_audio)],
+            [
+                "ffmpeg", "-y",
+                "-i", str(audio_path),
+                "-stream_loop", "-1", "-i", tmp_bgm.name,
+                "-i", tmp_sfx.name,
+                "-filter_complex", fc,
+                "-map", "[aout]",
+                "-c:a", "libmp3lame", "-b:a", "192k",
+                str(mixed_audio),
+            ],
             check=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
     finally:
         Path(tmp_bgm.name).unlink(missing_ok=True)
+        Path(tmp_sfx.name).unlink(missing_ok=True)
 
     props_file = remotion_dir / "render_props.json"
     atomic_write_json(
@@ -118,5 +197,5 @@ def render_banter_video(
         check=True,
     )
     meta = validate_rendered_video(output_mp4)
-    logger.info("Rendered Comedy Banter Short: %.2fs (%.2f MB)", meta["duration"], meta["size_bytes"] / (1024 * 1024))
+    logger.info("Rendered V4 Funny-FX Comedy Short: %.2fs (%.2f MB)", meta["duration"], meta["size_bytes"] / (1024 * 1024))
     return output_mp4

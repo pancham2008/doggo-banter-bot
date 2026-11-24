@@ -1,4 +1,4 @@
-"""Generate viral 30-50s USA/Global 2-Character Comedy Banter Scripts (Side-Eye Shiba vs Confused Pug)."""
+"""Generate cohesive, hilarious 30-48s USA 2-Character Comedy Banter Scripts with sentence-matched funny visual gags."""
 
 from __future__ import annotations
 
@@ -16,24 +16,24 @@ logger = get_logger("comedy_script")
 
 COMEDY_PILLARS = {
     "circular_logic_trap": (
-        "CIRCULAR LOGIC TRAP (like 'Money vs Friends'): Character A (Sassy Side-Eye Shiba) asks Character B (Innocent Confused Pug) "
-        "a simple either-or question, then relentlessly traps B with absurd circular logic until B contradicts themselves and begs to go home."
+        "CIRCULAR LOGIC TRAP: Speaker A asks Speaker B a simple either-or question about life/money/friends, "
+        "then traps B in hilarious circular logic until B contradicts themselves and begs to go home."
     ),
     "unhinged_ai_therapist": (
-        "OVERLY POSITIVE AI / ADVICE GIVER: Character B confesses increasingly chaotic/unhinged daily disasters, "
-        "and Character A responds with ridiculously toxic-positive corporate therapy-speak ('That shows accountability! Be constructive!')."
+        "TOXIC-POSITIVE AI THERAPIST: Speaker B confesses escalating real-life human disasters, "
+        "and Speaker A replies with absurdly cheerful corporate therapy buzzwords ('Great growth mindset!')."
     ),
     "petty_bestie_argument": (
-        "PETTY STUBBORN ARGUMENT (like 'Say 3-2-1 to start arguing'): Character A insists on starting a tiny dumb rule/countdown, "
-        "Character B deliberately messes it up (1-2-3, 1-3-2, 2-1-3) until A loses their mind — then B reveals the twist that they ARE arguing."
+        "PETTY STUBBORN ARGUMENT: Speaker A tries to enforce a tiny silly rule or countdown to start arguing, "
+        "Speaker B deliberately messes it up every time until A loses their mind — then B reveals they ARE arguing."
     ),
     "savage_bad_jokes": (
-        "TERRIBLE DAD-JOKE ROAST BATTLE: Character A and B take turns telling progressively worse, hilariously dumb 2-line jokes "
-        "while ruthlessly roasting each other's humor ('Predictable. Trash. Watch a master work.')."
+        "TERRIBLE DAD-JOKE ROAST BATTLE: Speaker A and B trade progressively worse 2-line jokes "
+        "while savagely roasting each other's terrible humor."
     ),
     "petty_revenge_twist": (
-        "SWEET-TO-SAVAGE PLOT TWIST (like 'I will serve her tea... with a little poison'): Character A starts sounding like a saintly, "
-        "mature, forgiving person while B praises them — then A drops one casual dark-sarcastic line that terrifies B."
+        "SWEET-TO-SAVAGE PLOT TWIST: Speaker A sounds like an angel forgiving someone while B admires them, "
+        "then A drops one casual petty dark-humor twist that terrifies B."
     ),
 }
 
@@ -68,26 +68,21 @@ def _call_groq(api_key: str, prompt: str) -> dict[str, Any]:
                     {
                         "role": "system",
                         "content": (
-                            "You are a viral USA YouTube Shorts comedy writer specializing in rapid-fire 2-character absurd banter "
-                            "between a Sassy Side-Eye Shiba Inu (Speaker A) and an Innocent Confused Pug (Speaker B). "
-                            "Return ONLY strictly valid JSON."
+                            "You are a viral USA YouTube Shorts comedy writer. Write ONE cohesive, hilarious 2-character banter "
+                            "with funny visual meme gags matching every single line. Return ONLY strictly valid JSON."
                         ),
                     },
                     {"role": "user", "content": prompt},
                 ],
                 "temperature": 0.9,
-                "max_tokens": 5000,
+                "max_tokens": 5500,
             }
             if "gpt-oss" in model:
                 body["reasoning_effort"] = "low"
             req = urllib.request.Request(
                 "https://api.groq.com/openai/v1/chat/completions",
                 data=json.dumps(body).encode("utf-8"),
-                headers={
-                    "Authorization": f"Bearer {api_key}",
-                    "Content-Type": "application/json",
-                    "User-Agent": "doggo-banter-bot/1.0",
-                },
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json", "User-Agent": "doggo-banter-bot/4.0"},
                 method="POST",
             )
             with urllib.request.urlopen(req, timeout=55) as resp:
@@ -114,9 +109,9 @@ def generate_comedy_dialogue(
     pillar_desc = COMEDY_PILLARS[chosen_pillar]
     avoid = "\n".join(f"- {t}" for t in used_topics[-60:]) if used_topics else "None yet."
 
-    prompt = f"""Write ONE viral, laugh-out-loud 30-48 second USA/Global YouTube Short comedy dialogue!
+    prompt = f"""Write ONE cohesive, laugh-out-loud 30-45 second USA/Global YouTube Short comedy dialogue!
 
-COMEDY STYLE PILLAR:
+COMEDY PILLAR:
 {chosen_pillar}: {pillar_desc}
 
 PREVIOUSLY COVERED (NEVER REPEAT):
@@ -125,23 +120,22 @@ PREVIOUSLY COVERED (NEVER REPEAT):
 {feedback}
 
 MANDATORY VIRAL COMEDY RULES:
-1. INSTANT 1-SECOND HOOK: Line 1 drops straight into a hilarious question or absurd confession (NO "Hey guys", NO setup narration).
-2. RAPID-FIRE PING-PONG BANTER: Write 16 to 22 ultra-snappy back-and-forth dialogue lines between Speaker "A" (Sassy Troll Shiba) and Speaker "B" (Confused Innocent Pug). Most lines should be 2 to 10 words!
-3. ESCALATING ABSURDITY & SAVAGE PUNCHLINE: Build a tight comedy trap or twist that makes viewers replay and send to their best friend.
-4. HUMAN-RELATABLE BEST-FRIEND BANTER ONLY (CRITICAL!): Even though the visuals are funny dogs, NEVER mention dog treats, bones, barking, mailmen, or being dogs! Talk 100% like two hilarious Gen-Z/Millennial HUMAN best friends (broke friends, money vs friendship, petty arguments, fake apologies, unhinged AI advice, texting drama, bad dad jokes). Keep it YouTube monetization-safe (PG-13 dark sarcasm is great, NO slurs, NO real violence).
-5. EMOTIONS & EMOJIS: Tag each line with emotion from ["smug", "confused", "shocked", "angry", "crying", "deadpan"] and 1-2 expressive emojis (e.g. "😏", "😭", "😑", "💀").
-6. TOTAL WORD COUNT: 95 to 145 words total (30 to 48 seconds — high replay sweet spot!).
+1. ONE COHESIVE STORY FROM LINE 1 TO THE END: Every line must directly answer the previous line! Do NOT mix two unrelated jokes.
+2. HUMAN-RELATABLE BEST-FRIEND BANTER ONLY: Even though the visuals are funny dogs, NEVER talk about dog treats, bones, barking, or being dogs! Talk 100% like two hilarious Gen-Z/Millennial human best friends.
+3. RAPID-FIRE PING-PONG: Write 14 to 18 snappy lines between Speaker "A" (Sassy Troll) and Speaker "B" (Confused Victim). Total 90 to 135 spoken words.
+4. FUNNY VISUAL GAG PER LINE ("visual_gag"): For EVERY line, write a short 5-10 word hilarious visual meme gag matching that exact sentence (e.g. "wearing tiny sunglasses smirking evil", "panicking beside a smoking coffee-soaked laptop", "fiery explosion behind unbothered face", "holding tiny phone looking horrified", "crying dramatically into pillow").
+5. EMOTION & EMOJI: emotion in ["smug", "confused", "shocked", "angry", "crying", "deadpan"] and 1-2 expressive emojis.
+6. COMPLETE ENDING: End on a crisp, hilarious punchline that finishes cleanly.
 
 Return ONLY valid JSON:
 {{
   "pillar": "{chosen_pillar}",
   "topic": "short unique topic slug",
-  "title": "short hilarious curiosity title with emoji + #Shorts (max 65 chars)",
-  "description": "1 funny relatable line + tag your friend CTA + 10 hashtags (#Shorts #FunnyShorts #DogMemes #Comedy ...)",
-  "tags": ["funny shorts", "dog memes", "comedy banter", "... 12-15 USA tags"],
+  "title": "short funny curiosity title + emoji + #Shorts (max 64 chars)",
+  "description": "1 relatable funny line + tag your best friend CTA + 10 hashtags",
+  "tags": ["funny shorts", "dog memes", "comedy", "... 12-15 USA tags"],
   "lines": [
-    {{"speaker": "A", "text": "Quick question, you want money or friends?", "emotion": "smug", "emoji": "😏"}},
-    {{"speaker": "B", "text": "Huh?", "emotion": "confused", "emoji": "🤨"}}
+    {{"speaker": "A", "text": "...", "emotion": "smug", "emoji": "😏", "visual_gag": "giving intense suspicious side-eye wearing tiny sunglasses"}}
   ]
 }}"""
 
@@ -160,7 +154,8 @@ Return ONLY valid JSON:
         if emo not in ALLOWED_EMOTIONS:
             emo = "smug" if sp == "A" else "confused"
         emoji = str(ln.get("emoji", "")).strip()[:6]
-        clean_lines.append({"speaker": sp, "text": txt, "emotion": emo, "emoji": emoji})
+        gag = str(ln.get("visual_gag", "")).strip()[:100]
+        clean_lines.append({"speaker": sp, "text": txt, "emotion": emo, "emoji": emoji, "visual_gag": gag})
 
     data["lines"] = clean_lines
     data["pillar"] = chosen_pillar
