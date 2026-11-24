@@ -1,12 +1,12 @@
 {
   "channel_handle": "@DoggoLogic",
   "language": "English",
-  "voice_a": "en-US-AvaMultilingualNeural",
-  "voice_a_rate": "+10%",
-  "voice_a_pitch": "+8Hz",
-  "voice_b": "en-US-BrianMultilingualNeural",
-  "voice_b_rate": "+8%",
-  "voice_b_pitch": "+4Hz",
+  "voice_a": "en-US-AnaNeural",
+  "voice_a_rate": "+14%",
+  "voice_a_pitch": "+6Hz",
+  "voice_b": "en-US-GuyNeural",
+  "voice_b_rate": "+12%",
+  "voice_b_pitch": "+16Hz",
   "privacy_status": "public",
   "category_id": "23",
   "made_for_kids": false,
@@ -14,7 +14,7 @@
   "publish_ist_hour": 6,
   "video": {
     "brand_tag": "@DoggoLogic",
-    "bgm_volume": 0.14,
+    "bgm_volume": 0.16,
     "gl_renderer": "swangle"
   },
   "comment_moderation": {
