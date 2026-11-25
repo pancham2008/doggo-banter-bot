@@ -13,10 +13,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 154,
-    "likes": 2,
+    "views": 157,
+    "likes": 3,
     "comments": 0,
-    "score": 178
+    "score": 193
   },
   {
     "video_id": "8qS9WJp2bKY",
@@ -26,6 +26,25 @@
     "pillar": "petty_revenge_twist",
     "uploaded_at": "2026-11-25T01:25:46.999457+00:00",
     "privacy_status": "private",
+    "manager_scores": {
+      "comedy": 8.8,
+      "audio": 9.4,
+      "video": 9.2
+    },
+    "metrics_status": "live",
+    "views": 108,
+    "likes": 2,
+    "comments": 0,
+    "score": 132
+  },
+  {
+    "video_id": "mWq5NN0f01c",
+    "url": "https://www.youtube.com/shorts/mWq5NN0f01c",
+    "topic": "infinite-pizza-or-cash-loop",
+    "title": "Infinite Pizza vs Cash? 🤔 #Shorts",
+    "pillar": "circular_logic_trap",
+    "uploaded_at": "2026-11-25T04:17:05.654440+00:00",
+    "privacy_status": "public",
     "manager_scores": {
       "comedy": 8.8,
       "audio": 9.4,
