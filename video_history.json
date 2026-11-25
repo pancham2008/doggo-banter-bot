@@ -13,10 +13,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 157,
+    "views": 186,
     "likes": 3,
     "comments": 0,
-    "score": 193
+    "score": 222
   },
   {
     "video_id": "8qS9WJp2bKY",
@@ -32,10 +32,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 108,
-    "likes": 2,
+    "views": 123,
+    "likes": 3,
     "comments": 0,
-    "score": 132
+    "score": 159
   },
   {
     "video_id": "mWq5NN0f01c",
@@ -45,6 +45,26 @@
     "pillar": "circular_logic_trap",
     "uploaded_at": "2026-11-25T04:17:05.654440+00:00",
     "privacy_status": "public",
+    "manager_scores": {
+      "comedy": 8.8,
+      "audio": 9.4,
+      "video": 9.2
+    },
+    "metrics_status": "live",
+    "views": 974,
+    "likes": 12,
+    "comments": 1,
+    "score": 1143,
+    "part2_done": true
+  },
+  {
+    "video_id": "kSrdz584fzM",
+    "url": "https://www.youtube.com/shorts/kSrdz584fzM",
+    "topic": "toxic_positive_therapy_disaster",
+    "title": "When Therapy Gets Too Positive 😂 #Shorts",
+    "pillar": "unhinged_ai_therapist",
+    "uploaded_at": "2026-11-25T13:43:53.030632+00:00",
+    "privacy_status": "private",
     "manager_scores": {
       "comedy": 8.8,
       "audio": 9.4,

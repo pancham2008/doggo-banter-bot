@@ -1,5 +1,5 @@
 {
-  "generation": 4,
+  "generation": 5,
   "history": [
     {
       "gen": 2,
@@ -21,6 +21,13 @@
       "score": 8.8,
       "note": "Passed baseline comedy check.",
       "at": "2026-11-25T04:04:57.388468+00:00"
+    },
+    {
+      "gen": 5,
+      "topic": "toxic_positive_therapy_disaster",
+      "score": 8.8,
+      "note": "Passed baseline comedy check.",
+      "at": "2026-11-25T13:43:45.055050+00:00"
     }
   ]
 }
