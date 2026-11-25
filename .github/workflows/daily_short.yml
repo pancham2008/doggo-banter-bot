@@ -3,9 +3,7 @@ name: Daily 2 USA Doggo Comedy Shorts (Auto-Healing)
 on:
   schedule:
     - cron: "15 0 * * *"   # 5:45 AM IST (USA Evening Prime)
-    - cron: "0 1 * * *"    # 6:30 AM IST Backup Guard
     - cron: "15 12 * * *"  # 5:45 PM IST (USA Morning Prime)
-    - cron: "0 13 * * *"   # 6:30 PM IST Backup Guard
   workflow_dispatch:
     inputs:
       dry_run:
@@ -97,6 +95,7 @@ jobs:
         if: steps.guard.outputs.skip != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID_2: ${{ secrets.CLOUDFLARE_ACCOUNT_ID_2 }}
