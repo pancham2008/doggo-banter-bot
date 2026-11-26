@@ -2,8 +2,8 @@ name: Daily 2 USA Doggo Comedy Shorts (Auto-Healing)
 
 on:
   schedule:
-    - cron: "15 0 * * *"   # 5:45 AM IST (USA Evening Prime)
-    - cron: "15 12 * * *"  # 5:45 PM IST (USA Morning Prime)
+    # 1 Short/day (New-Channel Anti-Throttle Mode): 13:15 UTC = 6:45 PM IST -> Unlisted 12m -> Public ~7:00 PM IST
+    - cron: "15 13 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
