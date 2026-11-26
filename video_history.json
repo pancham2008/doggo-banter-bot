@@ -13,10 +13,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 186,
-    "likes": 3,
+    "views": 309,
+    "likes": 4,
     "comments": 0,
-    "score": 222
+    "score": 357
   },
   {
     "video_id": "8qS9WJp2bKY",
@@ -32,10 +32,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 123,
-    "likes": 3,
+    "views": 468,
+    "likes": 6,
     "comments": 0,
-    "score": 159
+    "score": 540
   },
   {
     "video_id": "mWq5NN0f01c",
@@ -51,10 +51,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 974,
+    "views": 977,
     "likes": 12,
-    "comments": 1,
-    "score": 1143,
+    "comments": 2,
+    "score": 1171,
     "part2_done": true
   },
   {
@@ -64,6 +64,25 @@
     "title": "When Therapy Gets Too Positive 😂 #Shorts",
     "pillar": "unhinged_ai_therapist",
     "uploaded_at": "2026-11-25T13:43:53.030632+00:00",
+    "privacy_status": "private",
+    "manager_scores": {
+      "comedy": 8.8,
+      "audio": 9.4,
+      "video": 9.2
+    },
+    "metrics_status": "live",
+    "views": 7,
+    "likes": 1,
+    "comments": 0,
+    "score": 19
+  },
+  {
+    "video_id": "_wMIQ_rekGs",
+    "url": "https://www.youtube.com/shorts/_wMIQ_rekGs",
+    "topic": "cash_vs_wifi_loop",
+    "title": "Cash or Wi‑Fi? The Endless Loop 😂 #Shorts",
+    "pillar": "circular_logic_trap",
+    "uploaded_at": "2026-11-26T01:27:18.029902+00:00",
     "privacy_status": "private",
     "manager_scores": {
       "comedy": 8.8,
