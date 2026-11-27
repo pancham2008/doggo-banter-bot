@@ -13,10 +13,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 415,
+    "views": 416,
     "likes": 5,
     "comments": 0,
-    "score": 475
+    "score": 476
   },
   {
     "video_id": "8qS9WJp2bKY",
@@ -32,10 +32,11 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 593,
-    "likes": 7,
+    "views": 944,
+    "likes": 10,
     "comments": 0,
-    "score": 677
+    "score": 1064,
+    "part2_done": true
   },
   {
     "video_id": "mWq5NN0f01c",
@@ -51,10 +52,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 1317,
+    "views": 1323,
     "likes": 13,
-    "comments": 7,
-    "score": 1648,
+    "comments": 8,
+    "score": 1679,
     "part2_done": true
   },
   {
@@ -102,6 +103,25 @@
     "title": "When a 3‑second countdown ruins everything 😂 #Shorts",
     "pillar": "petty_bestie_argument",
     "uploaded_at": "2026-11-26T14:46:29.049477+00:00",
+    "privacy_status": "public",
+    "manager_scores": {
+      "comedy": 8.8,
+      "audio": 9.4,
+      "video": 9.2
+    },
+    "metrics_status": "live",
+    "views": 104,
+    "likes": 7,
+    "comments": 0,
+    "score": 188
+  },
+  {
+    "video_id": "L993vGXgHhM",
+    "url": "https://www.youtube.com/shorts/L993vGXgHhM",
+    "topic": "angelic_forgiveness_twist_part2",
+    "title": "When “I forgive you” Gets Even Savage 😈 #Shorts",
+    "pillar": "petty_revenge_twist",
+    "uploaded_at": "2026-11-27T14:44:54.725123+00:00",
     "privacy_status": "public",
     "manager_scores": {
       "comedy": 8.8,
