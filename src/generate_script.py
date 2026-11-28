@@ -73,8 +73,12 @@ PREVIOUSLY COVERED (NEVER REPEAT):
 {feedback}
 
 MANDATORY VIRAL COMEDY RULES:
-1. ONE COHESIVE STORY FROM LINE 1 TO THE END: Every line must directly answer the previous line!
-2. HUMAN-RELATABLE BEST-FRIEND BANTER ONLY: Even though the visuals are funny animated 3D dogs, NEVER mention dog treats, bones, barking, or being dogs! Talk 100% like two hilarious Gen-Z/Millennial human best friends.
+1. KALLAWAY COMEDY STRUCTURE (ZERO FLUFF):
+   - Line 1 (FOUR S's HOOK — Subject, Stakes, Simple, Superclear): Drop straight into an absurdly relatable trap or rule in 1 punchy sentence!
+   - Lines 2-3 (LOCK-IN ZONE): Speaker B tries to escape the logic, and Speaker A doubles down with even pettier proof.
+   - Lines 8-9 (MID-VIDEO REHOOK — Attention Reset): Drop an unexpected mid-banter plot twist or counter-trap ("Wait, it gets worse—I already texted your mom about it.") so viewers stay glued!
+   - Every single line MUST directly answer the previous line (tight logic flow, simple everyday words).
+2. HUMAN-RELATABLE BEST-FRIEND BANTER ONLY: NEVER mention dog treats, bones, barking, or being dogs! Talk 100% like two hilarious Gen-Z/Millennial human best friends.
 3. RAPID-FIRE PING-PONG: Write 14 to 18 snappy lines between Speaker "A" (Sassy Troll Shiba) and Speaker "B" (Confused Victim Pug). Total 90 to 135 spoken words.
 4. FUNNY VISUAL GAG PER LINE ("visual_gag"): For EVERY line, write a vivid 6-12 word hilarious visual scene (e.g. "wearing tiny black sunglasses smirking evil in neon room", "panicking with paws on head beside smoking coffee laptop").
 5. EMOTION & EMOJI: emotion in ["smug", "confused", "shocked", "angry", "crying", "deadpan"] and 1-2 expressive emojis.
@@ -85,7 +89,8 @@ Return ONLY valid JSON:
   "pillar": "{chosen_pillar}",
   "topic": "short unique topic slug",
   "title": "short funny curiosity title + emoji + #Shorts (max 64 chars)",
-  "description": "1 relatable funny line + tag your best friend CTA + 10 hashtags",
+  "description": "1 hilarious extra punchline/context not said in video + tag your best friend CTA + 10 hashtags",
+  "pinned_comment": "1 funny side-picking question with 1 emoji (e.g. Whose side are you on — Shiba or Pug? 😂👇)",
   "tags": ["funny shorts", "dog memes", "comedy", "... 12-15 USA tags"],
   "lines": [
     {{"speaker": "A", "text": "...", "emotion": "smug", "emoji": "😏", "visual_gag": "wearing tiny sunglasses smirking evil in cozy glowing room"}}
