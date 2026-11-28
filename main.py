@@ -29,11 +29,28 @@ from src.quality_manager import delete_rejected_artifacts
 from src.render_video import render_banter_video
 from src.reply_comments import auto_reply_recent_comments
 from src.stage_managers import review_audio_stage, review_dialogue_stage, review_final_video_stage
-from src.upload_youtube import upload_short
+from src.upload_youtube import get_authenticated_service, upload_short
+from src.viral_growth_agent import optimize_viral_triggers
 from src.utils import atomic_write_json, cleanup_temp_outputs, get_logger, safe_read_json
 from src.visual_evolution_agents import evolve_visual_memory_after_run
 
 logger = get_logger("main")
+
+
+
+
+def _post_first_engagement_comment(video_id: str, comment_text: str) -> None:
+    if not video_id or not comment_text.strip():
+        return
+    try:
+        yt = get_authenticated_service()
+        yt.commentThreads().insert(
+            part="snippet",
+            body={"snippet": {"videoId": video_id, "topLevelComment": {"snippet": {"textOriginal": comment_text.strip()}}}},
+        ).execute()
+        logger.info("Posted comedy first engagement comment on %s", video_id)
+    except Exception as exc:
+        logger.warning("First comment skipped: %s", exc)
 
 
 def main() -> None:
@@ -212,6 +229,10 @@ def main() -> None:
             history=history,
             topic=approved_meta["topic"],
         )
+        pin_txt = str(approved_meta.get("pinned_comment", "")).strip()
+        if not pin_txt:
+            pin_txt = optimize_viral_triggers("comedy", approved_meta["title"], approved_meta["title"], " ".join(l.get("text", "") for l in approved_meta.get("lines", []))).get("pinned_comment", "")
+        _post_first_engagement_comment(str(result.get("video_id", "")), pin_txt)
         save_used_topic(used_topics_path, approved_meta["topic"])
         if part2_target:
             for it in history:
