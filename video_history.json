@@ -13,10 +13,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 416,
-    "likes": 5,
+    "views": 419,
+    "likes": 6,
     "comments": 0,
-    "score": 476
+    "score": 491
   },
   {
     "video_id": "8qS9WJp2bKY",
@@ -32,10 +32,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 944,
+    "views": 942,
     "likes": 10,
     "comments": 0,
-    "score": 1064,
+    "score": 1062,
     "part2_done": true
   },
   {
@@ -52,10 +52,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 1323,
+    "views": 1322,
     "likes": 13,
     "comments": 8,
-    "score": 1679,
+    "score": 1678,
     "part2_done": true
   },
   {
@@ -110,10 +110,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 104,
+    "views": 118,
     "likes": 7,
     "comments": 0,
-    "score": 188
+    "score": 202
   },
   {
     "video_id": "L993vGXgHhM",
@@ -122,6 +122,25 @@
     "title": "When “I forgive you” Gets Even Savage 😈 #Shorts",
     "pillar": "petty_revenge_twist",
     "uploaded_at": "2026-11-27T14:44:54.725123+00:00",
+    "privacy_status": "public",
+    "manager_scores": {
+      "comedy": 8.8,
+      "audio": 9.4,
+      "video": 9.2
+    },
+    "metrics_status": "live",
+    "views": 180,
+    "likes": 11,
+    "comments": 2,
+    "score": 362
+  },
+  {
+    "video_id": "SHx9DD1Bq3o",
+    "url": "https://www.youtube.com/shorts/SHx9DD1Bq3o",
+    "topic": "friendship_either_or_loop",
+    "title": "Choose Money or Friends? 😂 #Shorts",
+    "pillar": "circular_logic_trap",
+    "uploaded_at": "2026-11-28T14:31:05.886615+00:00",
     "privacy_status": "public",
     "manager_scores": {
       "comedy": 8.8,
