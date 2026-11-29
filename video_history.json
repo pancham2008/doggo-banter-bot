@@ -13,10 +13,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 419,
+    "views": 418,
     "likes": 6,
     "comments": 0,
-    "score": 491
+    "score": 490
   },
   {
     "video_id": "8qS9WJp2bKY",
@@ -32,10 +32,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 942,
+    "views": 941,
     "likes": 10,
     "comments": 0,
-    "score": 1062,
+    "score": 1061,
     "part2_done": true
   },
   {
@@ -52,10 +52,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 1322,
-    "likes": 13,
+    "views": 1321,
+    "likes": 14,
     "comments": 8,
-    "score": 1678,
+    "score": 1689,
     "part2_done": true
   },
   {
@@ -129,10 +129,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 180,
-    "likes": 11,
+    "views": 222,
+    "likes": 12,
     "comments": 2,
-    "score": 362
+    "score": 416
   },
   {
     "video_id": "SHx9DD1Bq3o",
@@ -141,6 +141,25 @@
     "title": "Choose Money or Friends? 😂 #Shorts",
     "pillar": "circular_logic_trap",
     "uploaded_at": "2026-11-28T14:31:05.886615+00:00",
+    "privacy_status": "public",
+    "manager_scores": {
+      "comedy": 8.8,
+      "audio": 9.4,
+      "video": 9.2
+    },
+    "metrics_status": "live",
+    "views": 158,
+    "likes": 5,
+    "comments": 1,
+    "score": 243
+  },
+  {
+    "video_id": "D0CgBmAB83k",
+    "url": "https://www.youtube.com/shorts/D0CgBmAB83k",
+    "topic": "angelic_forgiveness_petty_twist",
+    "title": "When Forgiveness Turns Savage 😈 #Shorts",
+    "pillar": "petty_revenge_twist",
+    "uploaded_at": "2026-11-29T14:32:31.107699+00:00",
     "privacy_status": "public",
     "manager_scores": {
       "comedy": 8.8,
