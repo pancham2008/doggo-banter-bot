@@ -110,10 +110,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 119,
+    "views": 120,
     "likes": 7,
     "comments": 0,
-    "score": 203
+    "score": 204
   },
   {
     "video_id": "L993vGXgHhM",
@@ -131,8 +131,8 @@
     "metrics_status": "live",
     "views": 224,
     "likes": 12,
-    "comments": 2,
-    "score": 418
+    "comments": 6,
+    "score": 518
   },
   {
     "video_id": "SHx9DD1Bq3o",
@@ -150,8 +150,8 @@
     "metrics_status": "live",
     "views": 210,
     "likes": 5,
-    "comments": 1,
-    "score": 295
+    "comments": 3,
+    "score": 345
   },
   {
     "video_id": "D0CgBmAB83k",
@@ -169,8 +169,8 @@
     "metrics_status": "live",
     "views": 1,
     "likes": 0,
-    "comments": 1,
-    "score": 26
+    "comments": 3,
+    "score": 76
   },
   {
     "video_id": "kfS6JryZLbo",
@@ -186,10 +186,10 @@
       "video": 9.2
     },
     "metrics_status": "live",
-    "views": 30,
+    "views": 50,
     "likes": 1,
-    "comments": 1,
-    "score": 67
+    "comments": 3,
+    "score": 137
   },
   {
     "video_id": "6Cs_C3q5W7c",
@@ -198,6 +198,25 @@
     "title": "Choose: Money or Pizza? 🍕💸 #Shorts",
     "pillar": "circular_logic_trap",
     "uploaded_at": "2026-12-01T15:47:38.108855+00:00",
+    "privacy_status": "public",
+    "manager_scores": {
+      "comedy": 8.8,
+      "audio": 9.4,
+      "video": 9.2
+    },
+    "metrics_status": "live",
+    "views": 188,
+    "likes": 2,
+    "comments": 2,
+    "score": 262
+  },
+  {
+    "video_id": "m9JLel_owoo",
+    "url": "https://www.youtube.com/shorts/m9JLel_owoo",
+    "topic": "money-or-friends-loop",
+    "title": "Money vs Friends? Choose Fast! 😂 #Shorts",
+    "pillar": "circular_logic_trap",
+    "uploaded_at": "2026-12-02T15:45:48.250645+00:00",
     "privacy_status": "public",
     "manager_scores": {
       "comedy": 8.8,
