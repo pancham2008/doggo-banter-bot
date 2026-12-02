@@ -50,6 +50,31 @@ def save_used_topic(path: Path, topic: str) -> None:
     atomic_write_json(path, {"topics": topics})
 
 
+
+def get_ceo_radar_hint() -> str:
+    """Reads Master Empire CEO v6.0 directives & 8-Niche Competitor Radar angle (crash-safe)."""
+    try:
+        import json as _json
+        from pathlib import Path as _Path
+        p = _Path("config/ceo_directives.json")
+        if not p.exists():
+            return ""
+        d = _json.loads(p.read_text(encoding="utf-8"))
+        parts: list[str] = []
+        angle = str((d.get("radar_opportunity") or {}).get("recommended_angle") or "").strip()
+        if angle:
+            parts.append(f"TRENDING NICHE DEMAND (100% original dog comedy banter, NEVER copy): {angle}")
+        winners = [str(w) for w in (d.get("winner_hooks") or [])[-3:] if w]
+        if winners:
+            parts.append("PROVEN WINNER HOOKS TO EMULATE: " + " | ".join(winners))
+        avoids = [str(a) for a in (d.get("avoid_lessons") or [])[-3:] if a]
+        if avoids:
+            parts.append("AVOID: " + " | ".join(avoids))
+        return ("\n" + "\n".join(parts)) if parts else ""
+    except Exception:
+        return ""
+
+
 def generate_comedy_dialogue(
     used_topics: list[str],
     pillar: str | None = None,
@@ -99,7 +124,7 @@ Return ONLY valid JSON:
 
     data = call_llm_json(
         system_prompt="You are a viral USA YouTube Shorts comedy writer. Return ONLY valid JSON.",
-        user_prompt=prompt,
+        user_prompt=prompt + get_ceo_radar_hint(),
         temperature=0.9,
         max_tokens=4500,
         tag="DoggoComedyScript",
