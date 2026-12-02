@@ -1,10 +1,12 @@
-"""Clean Real Cute Dog Photo Engine for @DoggoLogic (100% Text-Free Real Shiba Inu & Pug Photos — Proven 1.1K+ Views Format!).
-Zero garbled AI text, zero Cloudflare Neuron usage, 100% fast & consistent real dog portraits.
+"""Clean Real Cute Dog Photo Engine v7 for @DoggoLogic (All-5-NO Q3 Photo Rotation — 0 Cloudflare Neurons!).
+Fetches a randomized pool of 5 distinct real Shiba Inu (Speaker A) & 5 distinct real Pug (Speaker B) portraits
+per episode so thumbnails and reactions vary naturally across the last 20 videos while preserving the #1 winning format.
 """
 
 from __future__ import annotations
 
 import json
+import random
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -28,20 +30,37 @@ EMOTION_BOOST = {
 }
 CHARACTER_PROMPTS = {(sp, emo): f"{base} {eb}" for sp, base in SPEAKER_BASE.items() for emo, eb in EMOTION_BOOST.items()}
 
-# Proven clean, adorable real Shiba Inu (Speaker A) & Pug (Speaker B) Wikimedia queries (NO AI-generated text ever!)
+# Expanded clean real-dog queries (shuffled every episode so opening thumbnails & faces always rotate!)
 WIKI_QUERIES = {
-    "A": ["Shiba Inu portrait", "Shiba Inu face close up", "Shiba Inu dog"],
-    "B": ["Pug dog face close up", "Pug portrait", "Fawn pug dog"],
+    "A": [
+        "Shiba Inu portrait",
+        "Shiba Inu face close up",
+        "Shiba Inu smiling",
+        "Shiba Inu sitting",
+        "Shiba Inu puppy",
+        "Shiba Inu dog",
+    ],
+    "B": [
+        "Pug dog face close up",
+        "Pug portrait",
+        "Fawn pug dog",
+        "Pug sitting",
+        "Pug puppy",
+        "Pug head",
+    ],
 }
 
 
-def _fetch_real_dog_photos(speaker: str, count: int = 3) -> list[bytes]:
-    headers = {"User-Agent": "DoggoLogicBot/6.0 (https://github.com)"}
-    results: list[bytes] = []
+def _fetch_real_dog_photos(speaker: str, count: int = 5) -> list[bytes]:
+    headers = {"User-Agent": "DoggoLogicBot/7.0 (https://github.com)"}
+    queries = list(WIKI_QUERIES.get(speaker, ["cute dog portrait"]))
+    random.shuffle(queries)
+
+    candidate_urls: list[str] = []
     seen_urls: set[str] = set()
 
-    for q in WIKI_QUERIES.get(speaker, ["cute dog portrait"]):
-        if len(results) >= count:
+    for q in queries:
+        if len(candidate_urls) >= count * 3:
             break
         params = urllib.parse.urlencode(
             {
@@ -67,33 +86,36 @@ def _fetch_real_dog_photos(speaker: str, count: int = 3) -> list[bytes]:
             continue
 
         for p in pages.values():
-            if len(results) >= count:
-                break
             info = (p.get("imageinfo") or [{}])[0]
             mime = str(info.get("mime", "")).lower()
             w = int(info.get("width") or 0)
             h = int(info.get("height") or 0)
             if mime not in ("image/jpeg", "image/png"):
                 continue
-            # Prefer clean, well-proportioned portrait/square real dog photos (skip wide panoramic cafe scenes)
             if w > 0 and h > 0 and (w / float(h)) > 1.45:
                 continue
             u = info.get("thumburl") or info.get("url")
-            if not u or u in seen_urls:
-                continue
-            try:
-                with urllib.request.urlopen(urllib.request.Request(u, headers=headers), timeout=20) as ir:
-                    raw = ir.read()
-                    if len(raw) >= 15_000:
-                        seen_urls.add(u)
-                        results.append(raw)
-            except Exception:
-                continue
+            if u and u not in seen_urls:
+                seen_urls.add(u)
+                candidate_urls.append(u)
+
+    random.shuffle(candidate_urls)
+    results: list[bytes] = []
+    for u in candidate_urls:
+        if len(results) >= count:
+            break
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=headers), timeout=20) as ir:
+                raw = ir.read()
+                if len(raw) >= 15_000:
+                    results.append(raw)
+        except Exception:
+            continue
     return results
 
 
 def generate_character_reaction_pack(timeline: list[dict[str, Any]], art_dir: Path) -> list[dict[str, Any]]:
-    """Assign clean, adorable real Shiba Inu (A) & Pug (B) photos — ZERO garbled AI images or in-image text!"""
+    """Assign 5 randomized clean real Shiba Inu (A) & Pug (B) photos per episode (Q3 = NO, 0 Neurons)."""
     if art_dir.exists():
         for f in art_dir.glob("*.jpg"):
             f.unlink(missing_ok=True)
@@ -101,12 +123,16 @@ def generate_character_reaction_pack(timeline: list[dict[str, Any]], art_dir: Pa
 
     speaker_pool: dict[str, list[str]] = {"A": [], "B": []}
     for sp in ("A", "B"):
-        photos = _fetch_real_dog_photos(sp, count=3)
+        photos = _fetch_real_dog_photos(sp, count=5)
         for i, raw in enumerate(photos):
             fname = f"real_{sp}_{i:02d}.jpg"
             (art_dir / fname).write_bytes(raw)
             speaker_pool[sp].append(f"art/{fname}")
-        logger.info("Loaded %d clean real %s photos (0 AI text, 0 Cloudflare Neurons used).", len(speaker_pool[sp]), "Shiba" if sp == "A" else "Pug")
+        logger.info(
+            "Loaded %d randomized real %s photos (Q3 variety ON, 0 Cloudflare Neurons).",
+            len(speaker_pool[sp]),
+            "Shiba" if sp == "A" else "Pug",
+        )
 
     enriched: list[dict[str, Any]] = []
     for idx, ln in enumerate(timeline):
