@@ -1,14 +1,35 @@
 {
-  "schema_version": "5.0.0-stage1",
-  "updated_utc": "2026-12-02T09:41:20Z",
+  "schema_version": "6.0.0-radar-bridge",
+  "updated_utc": "2026-12-03T05:46:45Z",
   "channel": "DoggoLogic",
   "confidence": 0.5,
   "confidence_reason": "very small sample (<3 videos)",
   "latest_verdict": "NORMAL",
-  "latest_views": 188,
-  "avg_views": 3461.0,
+  "latest_views": 656,
+  "avg_views": 3473.0,
   "winner_hooks": [],
   "avoid_lessons": [],
+  "radar_opportunity": {
+    "niche_label": "Funny Dog Banter & Pet POV",
+    "recommended_angle": "Todd on his way to heal everyone's broken heart ❤️‍🩹",
+    "top_outliers": [
+      {
+        "title": "Todd on his way to heal everyone's broken heart ❤️‍🩹",
+        "views": 1415483,
+        "views_per_hour": 6148.9,
+        "outlier_multiplier": 4.65,
+        "source_handle": "@TuckerBudzyn"
+      },
+      {
+        "title": "They understood the assignment 🤭",
+        "views": 828846,
+        "views_per_hour": 37.3,
+        "outlier_multiplier": 2.72,
+        "source_handle": "@MayaPolarBear"
+      }
+    ],
+    "originality_rule": "NEVER copy competitor script or visuals — create a 100% original angle inspired by this niche demand."
+  },
   "phase2_rules": [
     "Open with 0-2.5s Four-S curiosity hook",
     "Trigger visual punch-in at 3.0s and rehook at 20s",
