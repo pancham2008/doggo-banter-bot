@@ -15,26 +15,53 @@ logger = get_logger("comedy_script")
 
 COMEDY_PILLARS = {
     "circular_logic_trap": (
-        "CIRCULAR LOGIC TRAP: Speaker A asks Speaker B a simple either-or question about life/money/friends, "
-        "then traps B in hilarious circular logic until B contradicts themselves and begs to go home."
+        "ABSURD LOGIC TRAP: Speaker A lures Speaker B into an everyday dilemma (NEVER use Money vs Friends, Money vs Pizza, or Cash vs Wi-Fi!), "
+        "then traps B with hilarious backwards math or loophole logic until B gives up."
     ),
     "unhinged_ai_therapist": (
-        "TOXIC-POSITIVE AI THERAPIST: Speaker B confesses escalating real-life human disasters, "
-        "and Speaker A replies with absurdly cheerful corporate therapy buzzwords ('Great growth mindset!')."
+        "CLUELESS LIFE COACH / ADVICE GIVER: Speaker B shares an everyday awkward disaster (late rent, gym fail, bad haircut, awkward text, burnt dinner), "
+        "and Speaker A gives hilariously terrible overly-corporate or dramatic advice (NEVER mention fire as growth opportunity!)."
     ),
     "petty_bestie_argument": (
-        "PETTY STUBBORN ARGUMENT: Speaker A tries to enforce a tiny silly rule or countdown to start arguing, "
-        "Speaker B deliberately messes it up every time until A loses their mind — then B reveals they ARE arguing."
+        "PETTY ROOMMATE / BESTIE DRAMA: Speaker A confronts Speaker B over a ridiculous everyday habit (stealing fries, leaving 1% milk, 47 alarms, "
+        "spoiling a show, ghosting group chat) and B defends it with shameless confidence (NEVER use a 3-second countdown!)."
     ),
     "savage_bad_jokes": (
-        "TERRIBLE DAD-JOKE ROAST BATTLE: Speaker A and B trade progressively worse 2-line jokes "
-        "while savagely roasting each other's terrible humor."
+        "TERRIBLE ROAST & PUN BATTLE: Speaker A and B trade painfully bad puns or savage roasts about adulting, sleep schedules, or dating "
+        "while judging each other brutally."
     ),
     "petty_revenge_twist": (
-        "SWEET-TO-SAVAGE PLOT TWIST: Speaker A sounds like an angel forgiving someone while B admires them, "
-        "then A drops one casual petty dark-humor twist that terrifies B."
+        "UNEXPECTED PLOT TWIST CONFESSION: Speaker A starts sounding super sweet, helpful, or innocent, "
+        "then casually drops a petty dark-humor confession that shocks Speaker B (NEVER use 'I forgive you'!)."
     ),
 }
+
+FRESH_SCENARIO_SEEDS = [
+    "Why did you set 19 morning alarms and still wake up at 2 PM?",
+    "You ate my leftover fries AND left the empty box in the fridge",
+    "Splitting a $120 dinner bill evenly when you ordered lobster and I had water",
+    "Accidentally liking your crush's 2019 photo at 3 AM",
+    "Borrowing a hoodie and claiming it belongs to you now",
+    "Saying 'I'm 5 minutes away' while still in the shower",
+    "Buying a $7 iced coffee while complaining about having $4 in the bank",
+    "Joining a gym in January and only going once to take a mirror selfie",
+    "Leaving 42 unread group chat messages and replying 'lol'",
+    "Reading someone's 3-paragraph text and replying with just a thumbs-up emoji",
+    "Checking your bank account after saying 'treat yourself' all weekend",
+    "Promising to go to bed at 10 PM and watching random conspiracy videos at 4 AM",
+    "Asking 'are you mad at me?' 15 times until they actually get mad",
+    "Putting 2 drops of milk back in the fridge so you don't have to throw the carton",
+    "Driving with the check-engine light on and turning up the music to fix it",
+    "Bringing a friend to a silent library who whispers at 90 decibels",
+    "Ordering extra spicy food to look cool and immediately crying on bite one",
+    "Returning a borrowed charger 6 months later with tape holding it together",
+    "Saying 'I don't want any fries' then eating half of yours",
+    "Opening the fridge 6 times expecting new food to magically appear",
+    "Paying for next-day shipping and tracking the package every 4 minutes",
+    "Telling a waiter 'you too' when they say 'enjoy your meal'",
+    "Pretending to be asleep when someone asks you to help carry groceries",
+    "Downloading a productivity app and spending 3 hours customizing the colors instead of working",
+]
 
 ALLOWED_EMOTIONS = {"smug", "confused", "shocked", "angry", "crying", "deadpan"}
 
@@ -86,8 +113,12 @@ def generate_comedy_dialogue(
     chosen_pillar = pillar if pillar in COMEDY_PILLARS else random.choice(list(COMEDY_PILLARS.keys()))
     pillar_desc = COMEDY_PILLARS[chosen_pillar]
     avoid = "\n".join(f"- {t}" for t in used_topics[-60:]) if used_topics else "None yet."
+    fresh_seed = random.choice(FRESH_SCENARIO_SEEDS)
 
     prompt = f"""Write ONE cohesive, laugh-out-loud 30-45 second USA/Global YouTube Short comedy dialogue!
+
+MANDATORY FRESH SCENARIO INSPIRATION FOR TODAY (use this or invent a completely NEW everyday situation — STRICTLY BANNED: 'Money vs Friends', 'Money vs Pizza', 'Cash vs Wi-Fi', '3-second countdown', 'AI Therapist fire', 'I forgive you'):
+{fresh_seed}
 
 COMEDY PILLAR:
 {chosen_pillar}: {pillar_desc}
