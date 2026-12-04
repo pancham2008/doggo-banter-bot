@@ -1,31 +1,31 @@
 {
   "schema_version": "6.0.0-radar-bridge",
-  "updated_utc": "2026-12-03T05:46:45Z",
+  "updated_utc": "2026-12-04T11:01:06Z",
   "channel": "DoggoLogic",
   "confidence": 0.5,
   "confidence_reason": "very small sample (<3 videos)",
   "latest_verdict": "NORMAL",
-  "latest_views": 656,
-  "avg_views": 3473.0,
+  "latest_views": 439,
+  "avg_views": 4545.0,
   "winner_hooks": [],
   "avoid_lessons": [],
   "radar_opportunity": {
     "niche_label": "Funny Dog Banter & Pet POV",
-    "recommended_angle": "Todd on his way to heal everyone's broken heart ❤️‍🩹",
+    "recommended_angle": "Lord Dogity",
     "top_outliers": [
       {
-        "title": "Todd on his way to heal everyone's broken heart ❤️‍🩹",
-        "views": 1415483,
-        "views_per_hour": 6148.9,
-        "outlier_multiplier": 4.65,
-        "source_handle": "@TuckerBudzyn"
+        "title": "Lord Dogity",
+        "views": 1428725,
+        "views_per_hour": 1673.8,
+        "outlier_multiplier": 7.46,
+        "source_handle": "@RapidLiquid"
       },
       {
-        "title": "They understood the assignment 🤭",
-        "views": 828846,
-        "views_per_hour": 37.3,
-        "outlier_multiplier": 2.72,
-        "source_handle": "@MayaPolarBear"
+        "title": "Todd on his way to heal everyone's broken heart ❤️‍🩹",
+        "views": 1426355,
+        "views_per_hour": 5496.6,
+        "outlier_multiplier": 7.44,
+        "source_handle": "@TuckerBudzyn"
       }
     ],
     "originality_rule": "NEVER copy competitor script or visuals — create a 100% original angle inspired by this niche demand."
